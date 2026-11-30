@@ -15,3 +15,4 @@ Połączenie to dopiero para: adres IP i port po jednej stronie oraz adres IP i 
 Dobra analogia do notatki: adres IP to adres budynku, a port to numer mieszkania w tym budynku.
  Listonosz (sieć) dostarcza list pod adres, ale dopiero numer mieszkania mówi, do którego lokatora (procesu) trafi, np. 80 to "mieszkanie" serwera WWW,
  a 22 to SSH
+SSH nasłuchuje na porcie 22, jesli przy probie polaczenia damy parametr -p z innym portem dostaniemy informacje, ze polaczenie jest odrzucone.
