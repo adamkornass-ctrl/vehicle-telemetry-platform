@@ -16,3 +16,29 @@ Dobra analogia do notatki: adres IP to adres budynku, a port to numer mieszkania
  Listonosz (sieć) dostarcza list pod adres, ale dopiero numer mieszkania mówi, do którego lokatora (procesu) trafi, np. 80 to "mieszkanie" serwera WWW,
  a 22 to SSH
 SSH nasłuchuje na porcie 22, jesli przy probie polaczenia damy parametr -p z innym portem dostaniemy informacje, ze polaczenie jest odrzucone.
+
+FastAPI a uvicorn. To dwie osobne rzeczy, które współpracują, i najłatwiej to zrozumieć na analogii z restauracją.
+
+FastAPI to kuchnia. Zawiera logikę aplikacji: wie, że żądanie GET /health ma wywołać funkcję health(), sprawdza poprawność danych, generuje dokumentację /docs. Sam jednak nie umie odbierać połączeń z sieci, jest tylko biblioteką Pythona.
+uvicorn to kelner przy drzwiach. Nasłuchuje na porcie (u Ciebie 8000), przyjmuje połączenia HTTP od przeglądarki lub curl, zamienia surowy tekst żądania na obiekt Pythona i przekazuje go FastAPI. Potem odbiera odpowiedź i odsyła ją klientowi. To serwer aplikacji.
+
+Rozmawiają przez wspólny standard o nazwie ASGI, dlatego uvicorn może uruchomić też inne frameworki. W poleceniu uvicorn app.main:app pierwsza część to ścieżka do modułu (plik app/main.py), a po dwukropku nazwa zmiennej w tym pliku (app = FastAPI(...)). Opcja --reload każe uvicornowi obserwować pliki i restartować aplikację po zapisie, więc używamy jej tylko w czasie pracy.
+
+Znasz już podobny układ: nginx też "przyjmował połączenia", a w prawdziwych wdrożeniach często stoi przed uvicornem jako reverse proxy (pamiętasz tydzień 1?). Wdrożenie wygląda wtedy tak: klient, potem nginx, potem uvicorn, potem FastAPI.
+
+--host 0.0.0.0: tu trzeba poprawić. To nie znaczy "brak połączenia z hostem" ani "host nie ma adresu IP". Opcja --host mówi serwerowi, na którym adresie ma nasłuchiwać. Pamiętasz wynik ip -br a? Twoje Ubuntu ma kilka adresów: 127.0.0.1 (pętla zwrotna), 192.168.129.39 (eth0) i 172.17.0.1 (docker0). Wartości mają różne skutki:
+
+127.0.0.1 (domyślna w uvicornie): serwer jest dostępny tylko z tego samego komputera. Inne maszyny i kontenery go nie zobaczą.
+0.0.0.0: to "wszystkie interfejsy naraz". Serwer odpowiada, niezależnie od tego, którym adresem ktoś do niego przyjdzie.
+
+Komunikat z dnia 1 (Bind for 0.0.0.0:8080 failed: port is already allocated) znaczył więc, że Docker chciał zająć port 8080 na wszystkich adresach komputera, ale ktoś już go trzymał. Ma to duże znaczenie w kontenerach: aplikacja z 127.0.0.1 w środku kontenera byłaby niedostępna przez -p, bo ruch przychodzi na jego eth0. W tygodniu 5 użyjemy właśnie 0.0.0.0. Wadą jest to, że serwer jest widoczny w każdej sieci, w której jest komputer, więc w produkcji kontroluje się to zaporą i reverse proxy.
+Pierwszy błąd (okno B).
+
+bash
+curl -i http://127.0.0.1:8000/health
+curl -i http://127.0.0.1:8000/healthy
+Pierwsza komenda zwróci HTTP/1.1 404 Not Found i {"detail":"Not Found"}, a druga 200 OK. Serwer działa, odpowiada i rozmawia po HTTP, ale nie zna ścieżki /health, bo ją przemianowałeś.
+Drugi błąd. W oknie A naciśnij Ctrl+C, żeby zatrzymać serwer. Potem w oknie B:
+bash
+curl -i http://127.0.0.1:8000/health
+Tym razem dostaniesz curl: (7) Failed to connect ... Connection refused. Nie ma tu żadnego kodu HTTP ani treści odpowiedzi, bo nikt nie odpowiedział.
