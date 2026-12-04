@@ -31,3 +31,4 @@ def get_latest(vin: str):
     if vin not in latest:
         raise HTTPException(status_code=404, detail="Vehicle not found")
     return latest[vin]
+#comment for file

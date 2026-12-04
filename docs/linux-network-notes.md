@@ -42,3 +42,22 @@ Drugi błąd. W oknie A naciśnij Ctrl+C, żeby zatrzymać serwer. Potem w oknie
 bash
 curl -i http://127.0.0.1:8000/health
 Tym razem dostaniesz curl: (7) Failed to connect ... Connection refused. Nie ma tu żadnego kodu HTTP ani treści odpowiedzi, bo nikt nie odpowiedział.
+
+Kiedy jest włączony uvicorn i ma dopisane dane, to po reloadzie serwera dane sa wymazane.
+ Nawet niewinne dopisanie komentarzu i zapisanie pliku powoduje reload i usunięcie danych.
+ Powodem jest brak pamieci na zapisanie danych długotrwałych, bazy danych np.
+Obserwacja jest dokładnie trafna: zapis pliku powoduje przeładowanie, a po nim dane znikają. Poprawić trzeba tylko przyczynę, bo „brak pamięci“ to nie to.
+
+Co jest nie tak z przyczyną. Komputer ma pamięci pod dostatkiem, a problem leży w tym, gdzie aplikacja trzyma dane. Słownik latest jest zwykłą zmienną Pythona, czyli żyje w pamięci operacyjnej (RAM) procesu. Gdy proces się kończy, system zwalnia jego pamięć, a razem z nią cały słownik. --reload robi dokładnie to: zabija stary proces uvicorna i uruchamia nowy, czysty. Nikt nie zapisał danych w żadnym miejscu, które przeżyje koniec procesu, więc to decyzja projektowa (na razie świadoma), a nie brak miejsca.
+
+Połączenie z dniem 1. To ten sam mechanizm, który zadziałał przy pliku w kontenerze:
+
+	Co jest tymczasowe	Co znika
+Słownik w aplikacji	pamięć procesu	po restarcie procesu
+Plik w kontenerze	warstwa zapisu kontenera	po docker rm
+
+W obu przypadkach dane, które mają przetrwać, trzeba zapisać poza tym, co jest tymczasowe: w bazie danych albo w pliku na wolumenie. Wniosek na przyszłość: --reload jest tylko na czas pracy, ale w produkcji dane też znikają przy każdym wdrożeniu nowej wersji, awarii czy przeniesieniu aplikacji na inną maszynę (w Kubernetesie to codzienność). Dlatego aplikacje projektuje się tak, żeby same nie trzymały ważnych danych, a przekazywały je do bazy. Wrócimy do tego przy wolumenach w Dockerze i w Kubernetesie.
+
+Gdybyś zapisywał słownik do pliku JSON przy każdym POST, dane przeżyłyby reload serwera, ale nie przeżyłyby usunięcia kontenera, chyba że plik leży na wolumenie.
+
+
