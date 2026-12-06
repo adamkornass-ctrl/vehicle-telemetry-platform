@@ -36,11 +36,11 @@ def main():
                 reading = next_reading(state)
                 if random.random() < args.bad_rate:
                     reading["speed_kmh"] = -1
-            try:
-                response = requests.post(f"{args.url}/telemetry", json=reading, timeout=5)
-                print(reading["vin"], response.status_code)
-            except requests.RequestException as error:
-                print(f"{reading['vin']} connection problem: {error.__class__.__name__}")
+                try:
+                    response = requests.post(f"{args.url}/telemetry", json=reading, timeout=5)
+                    print(reading["vin"], response.status_code)
+                except requests.RequestException as error:
+                    print(f"{reading['vin']} connection problem: {error.__class__.__name__}")
             time.sleep(args.interval)
     except KeyboardInterrupt:
         print("Stopped")
