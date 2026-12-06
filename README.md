@@ -1,5 +1,4 @@
 # Vehicle Telemetry Platform
-# Vehicle Telemetry Platform
 
 Small FastAPI service that receives simulated vehicle telemetry, validates it and
 returns the latest reading per vehicle. Learning project: the goal is to build a
