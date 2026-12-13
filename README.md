@@ -34,3 +34,10 @@ Interactive docs: http://localhost:8000/docs
 
 Tests (pytest, Playwright), CI (GitHub Actions, TeamCity), Docker, Kubernetes,
 Terraform, monitoring (Prometheus, Grafana), LLM-based test failure analysis.
+
+## Tests
+
+    pytest                                   # unit and API tests (no server needed)
+    pytest --cov=app --cov-report=term-missing
+    pytest e2e -v                            # end-to-end tests (server must be running)
+    locust -f loadtests/locustfile.py --headless -u 20 -r 5 -t 30s --host http://127.0.0.1:8000
