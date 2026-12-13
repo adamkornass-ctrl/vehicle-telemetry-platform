@@ -59,5 +59,11 @@ Plik w kontenerze	warstwa zapisu kontenera	po docker rm
 W obu przypadkach dane, które mają przetrwać, trzeba zapisać poza tym, co jest tymczasowe: w bazie danych albo w pliku na wolumenie. Wniosek na przyszłość: --reload jest tylko na czas pracy, ale w produkcji dane też znikają przy każdym wdrożeniu nowej wersji, awarii czy przeniesieniu aplikacji na inną maszynę (w Kubernetesie to codzienność). Dlatego aplikacje projektuje się tak, żeby same nie trzymały ważnych danych, a przekazywały je do bazy. Wrócimy do tego przy wolumenach w Dockerze i w Kubernetesie.
 
 Gdybyś zapisywał słownik do pliku JSON przy każdym POST, dane przeżyłyby reload serwera, ale nie przeżyłyby usunięcia kontenera, chyba że plik leży na wolumenie.
-
-
+#####################Testy Loctus
+Przed i po
+100 użytkowników	z sleep (0,3 s)	bez sleep
+POST: mediana	301 ms	1 ms
+POST: 95. percentyl	320 ms	19 ms
+GET: mediana / 95. percentyl	1 / 6 ms	1 / 3 ms
+Żądań na sekundę (łącznie)	66	80,5
+Błędy	0	0
