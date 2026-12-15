@@ -1,5 +1,7 @@
 # Vehicle Telemetry Platform
 
+![CI](https://github.com/adamkornass-ctrl/vehicle-telemetry-platform/actions/workflows/ci.yml/badge.svg)
+
 Small FastAPI service that receives simulated vehicle telemetry, validates it and
 returns the latest reading per vehicle. Learning project: the goal is to build a
 complete delivery pipeline around it (tests, CI/CD, Docker, Kubernetes, monitoring).
@@ -41,3 +43,4 @@ Terraform, monitoring (Prometheus, Grafana), LLM-based test failure analysis.
     pytest --cov=app --cov-report=term-missing
     pytest e2e -v                            # end-to-end tests (server must be running)
     locust -f loadtests/locustfile.py --headless -u 20 -r 5 -t 30s --host http://127.0.0.1:8000
+
