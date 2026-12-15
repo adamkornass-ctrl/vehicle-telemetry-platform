@@ -9,7 +9,7 @@ def test_health(client):
 
 def test_post_telemetry_returns_201_and_record(client):
     response = client.post("/telemetry", json=VALID)
-    assert response.status_code == 200
+    assert response.status_code == 201
     body = response.json()
     assert body["vin"] == VALID["vin"]
     assert "received_at" in body
