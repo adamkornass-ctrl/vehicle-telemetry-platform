@@ -67,3 +67,52 @@ POST: 95. percentyl	320 ms	19 ms
 GET: mediana / 95. percentyl	1 / 6 ms	1 / 3 ms
 Żądań na sekundę (łącznie)	66	80,5
 Błędy	0	0
+4. Cache
+
+Masz rację co do idei. Mechanizm jest taki:
+
+Po zadaniu setup-python zapisuje katalog z pobranymi pakietami pip (~/.cache/pip) w magazynie GitHuba pod kluczem obliczonym z zawartości requirements.txt (skrót, czyli hash).
+Przy następnym uruchomieniu wylicza klucz ponownie. Jeśli pasuje, przywraca zapisane pliki i pip nie pobiera ich od nowa z internetu.
+Gdy zmienisz requirements.txt, klucz się zmienia, więc cache jest pomijany (miss), pakiety są pobierane na nowo i zapisywane pod nowym kluczem.
+
+W logu zobaczysz linie o zapisaniu i przywróceniu cache. Porównaj czas kroku instalacji między pierwszym a drugim uruchomieniem, a wynik zapisz w notatce.
+
+Czemu nie cache'ować wszystkiego bezkrytycznie:
+
+Nieaktualny cache może ukryć problem: pipeline jest zielony, bo pakiet leży w cache, choć nowa instalacja od zera już by padła (np. pakiet usunięto z indeksu).
+Zły klucz oznacza, że dostajesz stare dane mimo zmiany wejścia i szukasz błędu w kodzie, a nie w cache.
+Cache wyników testów albo plików z danymi stanu przeczy idei czystego środowiska, bo wyniki zależałyby od historii.
+Cache zabiera miejsce, a jego rozmiar i czas przechowywania mają limity (sprawdź w dokumentacji GitHuba).
+
+Zasada: cache'uj tylko kosztowne rzeczy, które powstają deterministycznie z wejścia (pobrane zależności), z kluczem opartym na hashu pliku zależności, i pamiętaj, że pipeline ma działać poprawnie także z pustym cache. To optymalizacja, a nie część logiki.
+
+2. Runner
+
+Runner to maszyna, która wykonuje zadania z workflow. Plik ci.yml tylko opisuje, co zrobić, a komputer, który to robi, to runner. Linijka runs-on: ubuntu-latest mówi: „daj mi do tego zadania maszynę z Ubuntu”.
+
+Jak to działa na GitHubie:
+
+Wypychasz zmiany, a GitHub widzi zdarzenie pasujące do on: i tworzy uruchomienie workflow.
+Dla każdego zadania (jobs:) GitHub uruchamia nową maszynę wirtualną z gotowego obrazu z preinstalowanymi narzędziami (Python, Node, Docker, Git itd.).
+Na tej maszynie po kolei wykonują się kroki (steps:).
+Po zakończeniu zadania maszyna jest usuwana, razem z wszystkimi plikami.
+
+Dlatego pierwszy krok to actions/checkout: runner startuje bez Twojego kodu i trzeba mu go pobrać. Podobnie nie ma .venv, więc pip install jest potrzebne za każdym razem. Możesz to zobaczyć: otwórz w zakładce Actions zadanie test i rozwiń krok Set up job, a zobaczysz opis obrazu maszyny, której użyto.
+
+Dlaczego za każdym razem czysta maszyna?
+
+Powtarzalność: brak śladów po poprzednich uruchomieniach, więc wynik zależy tylko od kodu i requirements.txt (koniec z „u mnie działa”).
+Izolacja i bezpieczeństwo: zadania z różnych repozytoriów nie widzą nawzajem swoich danych.
+Konsekwencja: wszystko, co ma przetrwać zadanie (raport pokrycia, zbudowany plik), trzeba jawnie zapisać jako artefakt albo pamięć podręczną, jak kontenery w dniu 1.
+
+Dwa rodzaje runnerów:
+
+	GitHub-hosted	Self-hosted
+Kto go utrzymuje	GitHub	Ty
+Gdzie działa	w chmurze, nowa maszyna na zadanie	na Twoim komputerze lub serwerze
+Czystość	zawsze świeży	zależy od Ciebie
+Zastosowanie	typowe testy i budowanie	dostęp do własnej sieci (np. Acer), specjalny sprzęt
+
+Self-hosted runner to program, który sam łączy się z GitHubem (połączenie wychodzące) i pyta, czy są zadania do wykonania. Dlatego nie potrzebuje otwartych portów w Twojej sieci domowej.
+
+Skojarzenie z tym, co masz na Acerze: serwer TeamCity zarządza kolejką, a agent TeamCity wykonuje buildy. Agent to dokładnie odpowiednik runnera. W dniu 12 zobaczysz tę samą ideę z drugiej strony.
