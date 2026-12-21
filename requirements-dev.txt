@@ -1,0 +1,4 @@
+-r requirements-test.txt
+requests==2.34.2
+pytest-playwright==0.10.0
+locust==2.46.0

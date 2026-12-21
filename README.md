@@ -19,6 +19,11 @@ complete delivery pipeline around it (tests, CI/CD, Docker, Kubernetes, monitori
 
 Interactive docs: http://localhost:8000/docs
 
+## Development
+
+    pip install -r requirements-dev.txt   # runtime + test + tooling (Playwright, Locust)
+    pytest
+
 ## Simulator
 
     python scripts/simulator.py --vehicles 3 --interval 2
