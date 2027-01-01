@@ -54,5 +54,5 @@ def test_delete_uncorrect_vin(client):
     post_response = client.post("/telemetry", json=VALID)
     assert post_response.status_code == 201
     # 2 Spróbuj usunąć nieistniejący
-    delete_response = client.delete(f"/vehicles/WVWZZZ1JZXW000002")
+    delete_response = client.delete("/vehicles/WVWZZZ1JZXW000002")
     assert delete_response.status_code == 404
