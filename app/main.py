@@ -32,3 +32,9 @@ def get_latest(vin: str):
         raise HTTPException(status_code=404, detail="Vehicle not found")
     return latest[vin]
 #comment for file
+
+@app.delete("/vehicles/{vin}", status_code=204)
+def delete_vehicle(vin: str):
+    if vin not in latest:
+        raise HTTPException(status_code=404, detail="Vehicle not found")
+    del latest[vin]
