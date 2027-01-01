@@ -3,7 +3,6 @@ from datetime import datetime, timezone
 from fastapi import FastAPI, HTTPException
 
 from app.models import TelemetryIn, TelemetryRecord
-import os
 
 app = FastAPI(title="Vehicle Telemetry Platform")
 
